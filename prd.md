@@ -1,4 +1,4 @@
-# PRD: Hukum-Answerer
+# PRD: Peta Hukum
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Dokumen ini terdiri dari dua bagian: **Produk** (apa yang dibuat dan kenapa) dan
 
 ## 1. Ringkasan
 
-Hukum-Answerer adalah website untuk menanyakan hukum Indonesia dengan bahasa sehari-hari. Sistem mencari bukti di web dan database peraturan, mengecek status aturannya, lalu menyusun jawaban yang setiap bagiannya punya label kekuatan bukti dan sumber yang bisa diperiksa.
+Peta Hukum adalah website untuk menanyakan hukum Indonesia dengan bahasa sehari-hari. Sistem mencari bukti di web dan database peraturan, mengecek status aturannya, lalu menyusun jawaban yang setiap bagiannya punya label kekuatan bukti dan sumber yang bisa diperiksa.
 
 ## 2. Masalah
 
@@ -132,10 +132,10 @@ Backend (Python, FastAPI)
 ### Struktur kode
 
 ```
-Hukum-Answerer/
+peta-hukum/
 ├── prd.md
 ├── backend/
-│   ├── src/hukum_answerer/
+│   ├── src/peta_hukum/
 │   │   ├── models.py          bentuk data
 │   │   ├── llm.py             penghubung ke LLM
 │   │   ├── agent.py           alur LangGraph

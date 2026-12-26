@@ -1,4 +1,4 @@
-from hukum_answerer.models import Answer
+from peta_hukum.models import Answer
 
 data = {
         "summary": "Perubahan jenis kelamin dicatat setelah ada penetapan pengadilan.",
