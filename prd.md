@@ -159,7 +159,8 @@ Harga dan batas dicek pada 26 Desember 2026 dan bisa berubah.
 
 | Kebutuhan | Pilihan | Alasan |
 |---|---|---|
-| LLM | Gemini API, `gemini-4-hydrogen` | Ada free tier, konteks panjang, dan ditujukan untuk alur agent |
+| LLM utama | Gemini API, `gemini-3.5-flash-lite` | Cepat, mendukung keluaran terstruktur, dan kuota gratisnya cukup untuk agent |
+| LLM pembanding | `gemini-helium` | Dipakai terbatas di evals untuk menilai langkah penulisan jawaban |
 | Pencarian web | Tavily | 1.000 kredit gratis per bulan; pencarian `basic` memakai 1 kredit |
 | Alur agent | LangGraph | Mendukung percabangan, pengulangan, dan state |
 | Validasi | Pydantic | Skema yang sama dipakai untuk LLM dan API |
@@ -170,10 +171,21 @@ Harga dan batas dicek pada 26 Desember 2026 dan bisa berubah.
 | API | FastAPI | Terintegrasi dengan Pydantic dan mendukung streaming |
 | Frontend | Next.js | Mendukung tampilan yang diperbarui bertahap |
 
+**Kuota free tier Gemini**
+
+Terlihat di AI Studio pada project pengembangan, 26 Desember 2026. Kuota bisa berbeda antarproject.
+
+| Model | RPM | RPD | TPM input |
+|---|---|---|---|
+| `gemini-3.5-flash-lite` | 15 | 500 | sekitar 250 ribu |
+| `gemini-helium` | 5 | 20 | belum dicatat |
+| `gemini-4-hydrogen` | 5 | 20 | belum dicatat |
+
 **Alternatif yang dipertimbangkan**
 
 | Alternatif | Alasan tidak dipilih |
 |---|---|
+| `gemini-helium` atau `gemini-4-hydrogen` sebagai LLM utama | 20 request per hari hanya cukup untuk sekitar 1 pertanyaan pada pemakaian maksimum |
 | Google Custom Search JSON API | Tertutup untuk pelanggan baru dan berhenti 1 Januari 2027 |
 | Mengambil hasil Google lewat browser otomatis | Rawan CAPTCHA dan melanggar ketentuan |
 | Browser Use sebagai pencari utama | Hampir setiap langkah memerlukan panggilan LLM |
@@ -372,7 +384,7 @@ Mengembalikan status layanan tanpa memanggil LLM.
 
 | Kejadian | Tindakan |
 |---|---|
-| Kuota LLM habis (429) | Coba lagi dengan jeda jika batasnya sementara, lalu tampilkan pesan |
+| Batas LLM terlewati (429) | Jika batas per menit, coba lagi dengan jeda. Jika batas harian, tampilkan pesan |
 | Balasan LLM tidak sesuai skema | Minta perbaikan satu kali |
 | Pencarian web gagal | Lanjutkan dengan alat lain dan catat keterbatasannya |
 | Situs lambat atau menolak | Lewati dan cari sumber terbuka lain |
@@ -426,11 +438,20 @@ Mengembalikan status layanan tanpa memanggil LLM.
 
 Pembagian ini hanya untuk pengujian. Setiap hasil evals mencatat versi model, prompt, tanggal, jumlah panggilan LLM, dan waktu.
 
+**Perbandingan model**
+1. `gemini-3.5-flash-lite` menjalankan pencarian, lalu daftar buktinya disimpan.
+2. Bukti yang sama diberikan ke `gemini-3.5-flash-lite` dan `gemini-helium` untuk ditulis menjadi jawaban.
+3. Kedua jawaban dinilai dengan ukuran yang sama.
+
+Cara ini memakai 1 request `gemini-helium` per pertanyaan, sehingga 30 pertanyaan memerlukan sedikitnya 2 hari. Yang dibandingkan hanya kemampuan menulis dari bukti, bukan kemampuan mencari bukti.
+
 ## 22. Perkiraan pemakaian
 
 - Maksimal 8 kredit Tavily per pertanyaan, sehingga 1.000 kredit cukup untuk sekitar **125 pertanyaan per bulan** pada pemakaian maksimum.
-- Maksimal 12 panggilan LLM per pertanyaan. Kapasitas harian minimum sekitar **batas harian ÷ 12**.
-- Satu putaran evals memakai paling banyak 240 kredit Tavily dan 360 panggilan LLM. Cache diperlukan, dan evals bisa dijalankan bertahap.
+- Maksimal 12 panggilan LLM per pertanyaan, sehingga 500 request cukup untuk sekitar **41 pertanyaan per hari** pada pemakaian maksimum.
+- Dengan 15 RPM, dua pertanyaan yang diproses bersamaan bisa melewati batas. Diperlukan antrean atau jeda.
+- Satu putaran evals memakai paling banyak 240 kredit Tavily dan 360 panggilan LLM, jadi masih di bawah batas harian Gemini.
+- Tavily adalah batas tersempit, rata-rata sekitar 4 pertanyaan per hari. Cache diperlukan.
 
 ## 23. Tahapan
 
@@ -458,7 +479,7 @@ Pembagian ini hanya untuk pengujian. Setiap hasil evals mencatat versi model, pr
 ## 25. Keputusan terbuka
 
 - [ ] Topik pertama yang dimasukkan ke database peraturan
-- [ ] Batas pemakaian LLM setelah kuota sebenarnya diketahui
+- [ ] Apakah penulisan jawaban akhir perlu memakai `gemini-helium`, setelah hasil evals tersedia
 - [ ] Ketentuan pengambilan data otomatis dari JDIH BPK
 - [ ] Tempat hosting backend dan database
 - [ ] Batas pertanyaan per pengunjung
